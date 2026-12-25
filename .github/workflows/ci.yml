@@ -22,9 +22,9 @@ jobs:
         run: dotnet format TaskBoard.slnx --verify-no-changes --no-restore
       - run: dotnet build TaskBoard.slnx --configuration Release --no-restore
       - name: Unit and architecture tests
-        run: dotnet test tests/TaskBoard.Tests --configuration Release --no-build
+        run: dotnet test --project tests/TaskBoard.Tests --configuration Release --no-build
       - name: Isolation tests (SQL Server in Docker via Testcontainers)
-        run: dotnet test tests/TaskBoard.IntegrationTests --configuration Release --no-build
+        run: dotnet test --project tests/TaskBoard.IntegrationTests --configuration Release --no-build
       - name: Check for vulnerable packages
         run: |
           dotnet list TaskBoard.slnx package --vulnerable --include-transitive | tee vulnerable.txt
