@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore TaskBoard.slnx
+      - name: Check formatting
+        run: dotnet format TaskBoard.slnx --verify-no-changes --no-restore
+      - run: dotnet build TaskBoard.slnx --configuration Release --no-restore
+      - name: Unit and architecture tests
+        run: dotnet test tests/TaskBoard.Tests --configuration Release --no-build
+      - name: Isolation tests (SQL Server in Docker via Testcontainers)
+        run: dotnet test tests/TaskBoard.IntegrationTests --configuration Release --no-build
+      - name: Check for vulnerable packages
+        run: |
+          dotnet list TaskBoard.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          ! grep -q "has the following vulnerable packages" vulnerable.txt
